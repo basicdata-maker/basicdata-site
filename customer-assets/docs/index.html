@@ -71,7 +71,7 @@
     <span class="eyebrow"><img src="/app-icon-512.png" alt="" width="22" height="22">Customer Assets docs</span>
     <h1 id="docs-h">Documentation</h1>
     <p class="lead">Setup guide, concepts and FAQ for <strong>Customer Assets for the JSM Portal</strong>.</p>
-    <p class="meta">For app version 3.x</p>
+    <p class="meta">For app version 4.x</p>
   </div>
 </section>
 <section class="section-tight p-ca">
@@ -84,7 +84,8 @@
         <li><a href="#core-concepts">Core concepts</a></li>
         <li><a href="#portal-experience">Configuring the portal experience</a></li>
         <li><a href="#tickets">Tickets &amp; request types</a></li>
-        <li><a href="#editing">Editing &amp; creating assets</a></li>
+        <li><a href="#editing">Editing &amp; adding assets</a></li>
+        <li><a href="#admin-report">Admin report</a></li>
         <li><a href="#troubleshooting">Troubleshooting</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="#data-storage">Data storage &amp; privacy</a></li>
@@ -95,7 +96,7 @@
 
     <section id="overview" aria-labelledby="overview-h">
     <h2 id="overview-h">Overview <a class="hash" href="#overview" aria-label="Link to Overview">#</a></h2>
-    <p><strong>Customer Assets for the JSM Portal</strong> gives your customers a secure self-service view of their assigned assets (Assets / Insight in Jira Service Management) inside the Jira Service Management help center. Customers see exactly the devices, licenses and other objects assigned to them, edit what you allow them to edit, and raise asset-linked requests: report a problem, register an asset, request a change or ask a question.</p>
+    <p><strong>Customer Assets for the JSM Portal</strong> gives your customers a secure self-service view of their assigned assets (Assets / Insight in Jira Service Management) inside the Jira Service Management help center. Customers see exactly the devices, licenses and other objects assigned to them, edit what you allow them to edit, and raise asset-linked requests: report a problem, report a device, request a change or ask a question. An overview page shows what needs their attention, such as warranty deadlines and open tickets.</p>
     <p>Not sure what to model beyond IT hardware? The <a href="/customer-assets/use-cases/">use cases page</a> shows how the same pattern works for licenses, fleet, facilities, MSP customer portals, rental, education and healthcare.</p>
     </section>
 
@@ -105,36 +106,38 @@
     <h3 id="requirements">Requirements</h3>
     <p>Before you configure anything, make sure you have:</p>
     <ul>
-      <li><strong>Jira Service Management Cloud with Assets</strong> (Premium or Enterprise). The app reads your existing Assets (CMDB) data; it does not bring its own database.</li>
-      <li><strong>An asset schema with an owner per object type.</strong> Ownership is either a user attribute on the object itself, or an object reference to a linked object (for example an Employee record) that carries the user attribute. The app auto-suggests likely candidates, including linked-object paths.</li>
-      <li><strong>A Jira Service Management project with request types</strong> the app can use for asset requests (problems, questions, registrations, change requests).</li>
-      <li><strong>An "Assets objects" custom field</strong> to link tickets to assets (see the prerequisite box below).</li>
-      <li><strong>Site-admin permissions</strong> for configuration.</li>
+      <li><strong>Jira Service Management Cloud with Assets</strong> (Standard, Premium or Enterprise). On Standard, Assets holds up to 5,000 objects. The app reads your existing Assets data. It does not bring its own database.</li>
+      <li><strong>An asset schema with an owner per type.</strong> Ownership is either a user attribute on the object itself, or a reference to a linked object (for example an Employee record) that carries the user attribute. The app suggests likely owner fields, including linked-object paths.</li>
+      <li><strong>A service project with request types</strong> for the portal actions. &ldquo;Report a problem&rdquo; and &ldquo;Report a device&rdquo; need request types without required fields other than summary and description.</li>
+      <li><strong>A field of type &ldquo;Assets objects&rdquo;</strong> to link tickets to assets (see the box below).</li>
+      <li><strong>Jira admin permissions</strong> for the configuration.</li>
     </ul>
     <div class="callout warn">
-      <strong><span aria-hidden="true" class="callout-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5L21 19.5H3L12 4.5z"/><path d="M12 10v4.2M12 16.8v.1"/></svg></span>Mandatory prerequisite: Assets field configuration.</strong>
-      The Jira custom field of type <em>"Assets objects"</em> links tickets to assets. It needs a complete <strong>Assets field configuration</strong>: assign your object schema and set the <strong>searchable attributes</strong> (ideally including <em>Key</em>) in <em>Jira admin → Issues → Custom fields → your Assets field → Configure</em>. The field must also be on the <strong>screens of the target project</strong>. Without this, asset linking fails with <code>cmdb.config.not.found</code>. The built-in check ("Verify field" in step 2 of the configuration) detects exactly this case and tells you what to fix.
+      <strong><span aria-hidden="true" class="callout-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5L21 19.5H3L12 4.5z"/><path d="M12 10v4.2M12 16.8v.1"/></svg></span>Required: the Assets field configuration.</strong>
+      The Jira field of type <em>&ldquo;Assets objects&rdquo;</em> links tickets to assets. It needs a complete <strong>Assets field configuration</strong>. Assign your object schema and set the <strong>searchable attributes</strong> (ideally including <em>Key</em>) in <em>Jira administration → Issues → Custom fields → your Assets field → Configure</em>. The field must also be on the <strong>screens of the service project</strong>. Without this, linking fails with <code>cmdb.config.not.found</code>. The <strong>&ldquo;Check field&rdquo;</strong> button in the Connection area detects exactly this case and tells you what to fix.
     </div>
 
     <h3 id="setup">Setup in 4 steps</h3>
+    <p>After installing, open <strong>Jira administration → Apps → &ldquo;Customer Assets: Configuration&rdquo;</strong>. On first run the <strong>setup assistant</strong> starts. Choose <strong>&ldquo;Use suggestion (recommended)&rdquo;</strong> and the app checks your site and fills in all four steps. Or choose &ldquo;Select yourself&rdquo; and go step by step.</p>
 
-    <div class="step"><h3><span class="n" aria-hidden="true">1</span>Open the configuration</h3>
-    <p>After installing, go to <strong>Jira administration → Apps → "Customer Assets — Configuration"</strong>. On first run the <strong>setup wizard</strong> starts automatically, with a contextual help panel and an illustrated example at every step. The admin page also shows a <strong>setup status panel</strong>: four plain-language health checks (asset database, owner mapping, Jira asset field, reporting paths), each with a fix button that takes you to the right place.</p>
-    <p>In a hurry? The wizard's <strong>automatic suggestion</strong> scans your service project and asset database and fills in all four steps with one click. You only review the result.</p></div>
+    <div class="step"><h3><span class="n" aria-hidden="true">1</span>Tickets</h3>
+    <p>Pick the <strong>service project</strong> where customer tickets are created. Select the <strong>request types</strong> for &ldquo;Report a problem&rdquo; and &ldquo;Report a device&rdquo; and the <strong>asset field</strong> that links the device to the ticket.</p></div>
 
-    <div class="step"><h3><span class="n" aria-hidden="true">2</span>Connect tickets</h3>
-    <p>Pick your Jira Service Management <strong>service desk</strong> and the <strong>request types</strong> for asset issues and asset registrations, and select the <strong>Assets custom field</strong> used to link the affected asset. Then click <strong>"Verify field"</strong>. It checks field existence, type, screen assignment and the Assets field configuration end to end.</p></div>
+    <div class="step"><h3><span class="n" aria-hidden="true">2</span>Assets</h3>
+    <p>Choose the <strong>schema</strong> and the <strong>types</strong> customers should see, for example Laptop and Monitor. Only assets of these types appear in the portal.</p></div>
 
-    <div class="step"><h3><span class="n" aria-hidden="true">3</span>Connect assets</h3>
-    <p>Choose your <strong>object schema</strong> and the <strong>object types</strong> customers should see. For each type, confirm the auto-suggested <strong>owner attribute</strong>; it scopes every query to the signed-in customer. If ownership lives on a linked object, use the path notation <code>Reference attribute -&gt; User attribute</code>, for example <code>Employee -&gt; User</code>. The suggestions include these paths automatically.</p>
-    <p>While you map owners, a <strong>live preview</strong> shows what the portal would list for you with the current, still unsaved selection. If your own assets appear, the mapping is right.</p></div>
+    <div class="step"><h3><span class="n" aria-hidden="true">3</span>Ownership</h3>
+    <p>Confirm the suggested <strong>owner field</strong> per type. It points to the person who owns an asset and scopes every query to the signed-in customer. If ownership lives on a linked object, pick the path, for example <code>Employee -&gt; User</code>. No AQL is needed. A <strong>live preview</strong> shows the assets you would see yourself.</p></div>
 
-    <div class="step"><h3><span class="n" aria-hidden="true">4</span>Shape the experience</h3>
-    <p>Per object type you set card attributes, a status attribute with color mapping, visible detail attributes, editability (direct edit, change request or read-only) and icons. You can also add portal languages and translate object-type and attribute names. An optional <strong>dashboard start view</strong> (counters, status distribution, recent updates, quick actions) can be enabled globally.</p></div>
+    <div class="step"><h3><span class="n" aria-hidden="true">4</span>Review</h3>
+    <p>The assistant shows how your portal is set up and runs checks: connection, ownership found, request types without extra required fields and the asset field. Fix open items right away, then finish.</p></div>
 
-    <p class="doc-img"><a class="shot" href="/shot-admin.png"><img src="/shot-admin.png" alt="Guided admin configuration with setup guide and live progress" width="1280" height="800" loading="lazy"></a></p>
+    <p class="doc-img"><a class="shot" href="/customer-assets/img/setup.webp"><img src="/customer-assets/img/setup.webp" alt="Setup assistant review step with checks for connection, ownership and request types" width="1210" height="900" loading="lazy"></a></p>
 
-    <div class="callout note">Configuration is stored in Forge Key-Value Storage on your own site and can be changed anytime without redeploying. "Reset configuration" in the admin page wipes it completely.</div>
+    <h3 id="configuration-areas">After the assistant</h3>
+    <p>The configuration page groups all settings into areas: <strong>Connection</strong>, <strong>Assets and ownership</strong>, <strong>Display</strong>, <strong>Portal and overview</strong>, <strong>Advanced</strong> and <strong>Help and terms</strong>. Each area shows whether it is done or has open items, with a <strong>Fix</strong> button that takes you to the right place. A customer preview shows the overview with sample data.</p>
+
+    <div class="callout note">The configuration is stored in Forge storage on your own site. Changes apply the next time customers load the portal, without a redeploy. You can download the saved configuration as JSON, for example for support.</div>
     </section>
 
     <section id="core-concepts" aria-labelledby="core-concepts-h">
@@ -159,35 +162,54 @@
 
     <section id="portal-experience" aria-labelledby="portal-experience-h">
     <h2 id="portal-experience-h">Configuring the portal experience <a class="hash" href="#portal-experience" aria-label="Link to Configuring the portal experience">#</a></h2>
-    <p>All presentation settings live in step 4 of the configuration and are set <strong>per object type</strong>, so laptops can look different from licenses.</p>
-    <p><strong>Card attributes.</strong> Choose which attributes appear on the asset card in the list view. Pick the few that let a customer recognize the object at a glance, such as model, serial number or renewal date.</p>
-    <p><strong>Status badge and colors.</strong> Select one attribute as the status attribute and map each of its values to a badge color. Customers then see at a glance whether something is active, in repair or due for return. The mapping references status values <strong>by name</strong>, so keep it in sync when you rename statuses in the schema (see <a href="#troubleshooting">Troubleshooting</a>).</p>
-    <p><strong>Detail view attributes.</strong> Decide which attributes the detail view shows, and in which order. You can expose more here than on the card. Attributes you leave out stay hidden from customers entirely.</p>
-    <p><strong>Translations.</strong> Object-type and attribute names come from your schema, which is often internal jargon. You can translate both per portal language, so "NB-HW-Pool" can appear as "Laptop" to customers.</p>
-    <p><strong>Languages.</strong> The app UI ships in English and German and follows each user's Atlassian profile language. You can add portal languages for your translated type and attribute names in the configuration.</p>
-    <p><strong>Dashboard start view.</strong> Optionally, customers land on a dashboard instead of the plain list: asset counters, status distribution, recently updated objects and quick actions. Enable or disable it globally.</p>
+    <p>Display settings live in the <strong>Display</strong> area and are set <strong>per type</strong>, so laptops can look different from licenses.</p>
+    <p><strong>Cards.</strong> Choose which fields appear on the asset card. Cards are used in the list, the overview and search. Pick the few that let a customer recognize the asset at a glance, such as model, serial number or renewal date.</p>
+    <p><strong>Detail view and field groups.</strong> Decide which fields the detail view shows. It presents them in groups such as device, assignment and lifecycle. Fields you leave out stay hidden from customers.</p>
+    <p><strong>Status and colors.</strong> Select the status field and map each value to a color. Customers see status values in their profile language on cards, filters, charts and in the detail view. The mapping uses status values <strong>by name</strong>, so keep it in sync when you rename statuses in the schema (see <a href="#troubleshooting">Troubleshooting</a>).</p>
+    <p><strong>Lifecycle and deadlines.</strong> Pick the deadline field (warranty or license end) and the purchase date, and set how many days before a deadline customers get a notice. Leave the fields empty and the app detects them automatically.</p>
+    <p><strong>Translations.</strong> Type names, field names and status values come from your schema, which is often internal jargon. Translate them per portal language, so &ldquo;NB-HW-Pool&rdquo; appears as &ldquo;Laptop&rdquo;.</p>
+
+    <h3 id="overview-page">The overview page</h3>
+    <p>In the <strong>Portal and overview</strong> area you set the portal name and decide what customers see first. By default customers start in the <strong>overview</strong>. Turn it off and they start in the list of all assets. The overview has three areas you can switch on or off:</p>
+    <ul>
+      <li><strong>Tickets and deadlines:</strong> open tickets and the next deadlines, plus notes on deadlines and status.</li>
+      <li><strong>Favorites:</strong> up to three asset cards. Without favorites, the most recently updated assets appear.</li>
+      <li><strong>Insights:</strong> charts for status, deadlines per month, tickets, age structure and lifecycle. Customers open them under &ldquo;Show insights&rdquo;.</li>
+    </ul>
+    <p><strong>List and search.</strong> Customers search by name, serial number or key, filter by type and status, sort, switch between cards and table and export their list as CSV. They mark assets as favorites with the star.</p>
+    <p class="doc-img"><a class="shot" href="/customer-assets/img/find.webp"><img src="/customer-assets/img/find.webp" alt="Asset list with search, type filters, favorites and status badges" width="1210" height="900" loading="lazy"></a></p>
+
+    <h3 id="languages">Languages</h3>
+    <p>The app speaks <strong>English, German, French, Spanish, Dutch and Italian</strong> and follows each user&rsquo;s Atlassian profile language. Select your portal languages under Portal and overview. For other profile languages the app falls back to English, while your own translations still apply where defined.</p>
     </section>
 
     <section id="tickets" aria-labelledby="tickets-h">
     <h2 id="tickets-h">Tickets and request types <a class="hash" href="#tickets" aria-label="Link to Tickets and request types">#</a></h2>
-    <p>The app turns asset context into ordinary Jira Service Management requests, so your agents keep working in the tools they know.</p>
-    <p><strong>Report a problem.</strong> From any asset, the customer opens a problem report. The ticket is created with your configured request type and the asset already linked in the Assets custom field.</p>
-    <p><strong>Ask a question.</strong> Same flow, different request type: for anything that is not a defect, such as "can I get a second charger for this?".</p>
-    <p><strong>Change requests.</strong> When an object type is set to <em>change request</em> editability, a customer's edit does not touch the object. Instead the app raises a ticket that describes the requested change; your team reviews it and applies it (or does not). The asset is linked, so the agent sees exactly what the change refers to.</p>
-    <p><strong>Register an asset.</strong> Customers can request a new asset. By default this also raises a ticket for your team, keeping data quality and the audit trail in your hands.</p>
-    <p><strong>How the asset gets linked.</strong> All of these tickets are created with the affected object set in the "Assets objects" custom field you configured in step 2. That is why the field's own Assets field configuration is a hard prerequisite.</p>
-    <p><strong>Routing.</strong> You choose the service desk and the request type per flow in step 2, so problems, questions, registrations and change requests can land in different queues with different workflows and SLAs. Agents also see the reporter's assets in the <strong>"Reporter Assets"</strong> glance in the issue view.</p>
+    <p>The app turns asset context into ordinary Jira Service Management requests, so your agents keep working in the tools they know. Each portal action needs a request type. Without one, the portal hides the action.</p>
+    <p><strong>Report a problem.</strong> From any asset, the customer picks what is wrong, describes it and sends. The ticket is created with your request type and the asset already linked. Customers can attach files such as screenshots or photos. Retired assets don&rsquo;t offer this action.</p>
+    <p><strong>Report a device.</strong> For devices that are missing from the list. The asset is created right away with the status you choose for that type, and the ticket is linked to it. Your team then reviews the ticket.</p>
+    <p><strong>Request a change.</strong> When a type is set to &ldquo;edit by request&rdquo;, a customer&rsquo;s edit does not touch the asset. The app raises a ticket that describes the change. Your team reviews it and applies it, or not.</p>
+    <p><strong>Ask a question.</strong> For anything that is not a defect, such as &ldquo;can I get a second charger for this?&rdquo;.</p>
+    <p><strong>How the asset gets linked.</strong> All of these tickets set the affected asset in the &ldquo;Assets objects&rdquo; field from the Connection area. That is why the field&rsquo;s Assets field configuration is required.</p>
+    <p><strong>Routing.</strong> By default all processes use the service project and asset field from the Connection area. You can set a separate project or field per process, so problems, questions, reports and change requests land in different queues with their own workflows and SLAs. In service projects, agents see the reporter&rsquo;s assets in the <strong>&ldquo;Reporter assets&rdquo;</strong> glance in the issue view.</p>
     </section>
 
     <section id="editing" aria-labelledby="editing-h">
-    <h2 id="editing-h">Editing and creating assets <a class="hash" href="#editing" aria-label="Link to Editing and creating assets">#</a></h2>
-    <p>Per object type, you pick one of three editability modes:</p>
+    <h2 id="editing-h">Editing and adding assets <a class="hash" href="#editing" aria-label="Link to Editing and adding assets">#</a></h2>
+    <p>Per type you decide in <strong>Editing and reporting</strong> whether customers may edit details:</p>
     <ul>
-      <li><strong>Read-only.</strong> Customers can view the object and raise tickets about it, nothing more. A good default for anything your team must control tightly.</li>
-      <li><strong>Change request.</strong> Customers submit edits as reviewed tickets. Nothing changes in Assets until an agent applies it. Use this for attributes where you want a human in the loop, such as license cancellations.</li>
-      <li><strong>Direct edit.</strong> Customers edit the allowed attributes themselves and the change is written to Assets immediately, after server-side re-authorization. Use this for low-risk, customer-owned data such as a device nickname or location.</li>
+      <li><strong>Not allowed.</strong> Customers view the asset and raise tickets about it. This is the default.</li>
+      <li><strong>By request.</strong> Customers submit edits as a ticket. Nothing changes in Assets until your team applies it. This needs a request type for &ldquo;Request a change&rdquo;.</li>
+      <li><strong>Directly.</strong> Customers edit the allowed fields themselves. The change is written to Assets immediately, after a server-side permission check.</li>
     </ul>
-    <p><strong>Who may create objects?</strong> "Register asset" raises a ticket by default. Per object type you can alternatively allow direct creation by customers. Either way, customers can only ever create or edit objects within the types and attributes you expose; the schema itself stays under admin control.</p>
+    <p>With &ldquo;by request&rdquo; or &ldquo;directly&rdquo;, you list the <strong>editable fields</strong>. If the list is empty, no detail is editable.</p>
+    <p><strong>May customers add devices?</strong> Per type you can allow adding directly, where the asset is created immediately and belongs to the person. Or you allow it as a report, where the asset is created with the status you choose and your team reviews the ticket. This controls whether &ldquo;Add&rdquo; or &ldquo;Report a device&rdquo; appears in the portal for that type. Customers can only work within the types and fields you expose. The schema stays under admin control.</p>
+    </section>
+
+    <section id="admin-report" aria-labelledby="admin-report-h">
+    <h2 id="admin-report-h">Admin report <a class="hash" href="#admin-report" aria-label="Link to Admin report">#</a></h2>
+    <p>The report shows key figures and data quality for all assets of the configured types: total assets, assets without owner, data quality findings and the highest ticket count per asset. Per type you see owner coverage and the status mix. Top findings, such as assets without a deadline or without an owner, list the affected assets. Export the results as CSV. On Jira Service Management Standard the report reads up to 5,000 objects per type.</p>
+    <p class="doc-img"><a class="shot" href="/customer-assets/img/admin-report.webp"><img src="/customer-assets/img/admin-report.webp" alt="Admin report with key figures, data quality findings and assets per type" width="1210" height="900" loading="lazy"></a></p>
     </section>
 
     <section id="troubleshooting" aria-labelledby="troubleshooting-h">
@@ -195,19 +217,23 @@
     <h3>The portal shows a subscription notice instead of assets.</h3>
     <p>The app has no active subscription on this site. A Jira admin can start or manage the subscription in Atlassian Administration under <em>Billing</em>. New installs include a 30-day free trial; during the trial all features are available.</p>
     <h3>The portal stays empty for every customer.</h3>
-    <p>Open the admin configuration and check the setup status panel: it tells you which of the four checks fails. The two usual causes are an unfinished owner mapping (step 3) and an Assets field configuration problem (run "Verify field" in step 2).</p>
+    <p>Open the configuration and look for areas with open items. The two usual causes are a missing owner field (Assets and ownership) and an Assets field configuration problem. Run &ldquo;Check field&rdquo; in the Connection area.</p>
     <h3>An attribute is missing on the asset card or detail view.</h3>
-    <p>Card and detail attributes are selected per object type in step 4. If an attribute was added to the schema later, re-open step 4 and add it to the visible attributes.</p>
+    <p>Card and detail fields are selected per type in the Display area. If a field was added to the schema later, add it there.</p>
     <h3>Configuration changes do not seem to apply.</h3>
-    <p>Changes are saved to Forge storage and take effect immediately; no redeploy or reinstall is needed. Ask the customer to reload the portal page. If the effect is still missing, check that you edited the object type the customer is actually looking at.</p>
+    <p>Changes are saved to Forge storage and apply the next time the portal loads. No redeploy or reinstall is needed. Ask the customer to reload the portal page. If the effect is still missing, check that you edited the object type the customer is actually looking at.</p>
     <h3>A renamed status or attribute broke colors or card labels.</h3>
-    <p>The app references status values and attributes <strong>by name</strong>. If you rename a status value or an attribute in the Assets schema, the old name in the configuration no longer matches: status badges fall back to a neutral color, and renamed attributes disappear from cards and detail views. Re-open step 4 for the affected object type, re-select the attribute under its new name and re-map the status colors.</p>
+    <p>The app uses status values and fields <strong>by name</strong>. If you rename a status value or a field in the Assets schema, the old name in the configuration no longer matches. Status colors fall back to neutral, and renamed fields disappear from cards and the detail view. Open the Display area for the affected type, select the field under its new name and map the status colors again.</p>
     <h3>One specific customer sees the wrong assets, or someone else's.</h3>
-    <p>The owner attribute on those objects points at the wrong account. Open the objects in Assets and check the user stored in the owner attribute (or, for linked ownership, the user on the referenced Employee/Contact object). Common causes: a rehired employee with a new Atlassian account, or an owner path that points at a manager attribute instead of the user attribute. The live preview in step 3 helps you verify the mapping with real data.</p>
+    <p>The owner attribute on those objects points at the wrong account. Open the objects in Assets and check the user stored in the owner attribute (or, for linked ownership, the user on the referenced Employee/Contact object). Common causes: a rehired employee with a new Atlassian account, or an owner path that points at a manager attribute instead of the user attribute. The live preview in the Ownership step helps you check the owner field with real data.</p>
     <h3>A customer cannot find "My Assets" in the help center.</h3>
     <p>"My Assets" is opened from the customer portal <strong>user menu</strong> (the avatar), not from the request-type tiles. Ask the customer to sign in first; anonymous visitors do not get the menu entry. If it is still missing, confirm the app is installed and subscribed on this site and that the configuration has been saved at least once.</p>
     <h3>Translated names are not showing.</h3>
-    <p>Translations apply per portal language and follow each user's <strong>Atlassian profile language</strong>. If a customer still sees schema names, check that a translation exists for exactly their language in the configuration, and that it was saved for the right object type. The app UI itself is available in English and German; for other profile languages the UI falls back to English while your type and attribute translations still apply where defined.</p>
+    <p>Translations apply per portal language and follow each user&rsquo;s <strong>Atlassian profile language</strong>. If a customer still sees schema names, check that a translation exists for exactly their language and type. The app itself is available in six languages. For other profile languages it falls back to English, while your translations still apply where defined.</p>
+    <h3>Agents don&rsquo;t see the &ldquo;Reporter assets&rdquo; glance.</h3>
+    <p>The glance shows assets only in service projects. In other Jira projects it stays empty.</p>
+    <h3>A customer cannot edit any field.</h3>
+    <p>Editing is off until you allow it per type. Open Editing and reporting for the type, choose &ldquo;directly&rdquo; or &ldquo;by request&rdquo; and list the editable fields.</p>
     </section>
 
     <section id="faq" aria-labelledby="faq-h">
@@ -221,15 +247,15 @@
     <h3>Can we use more than one object schema?</h3>
     <p>The configuration connects one object schema with as many object types as you like, each with its own owner mapping and presentation. If you keep, say, IT and Facilities data in separate schemas, consolidate the customer-facing types into the connected schema or get in touch; multi-schema support is a request we track.</p>
     <h3>Is this "Insight" or "Assets"?</h3>
-    <p>Both names refer to the same Jira feature: Atlassian renamed Insight to <strong>Assets</strong>. The app works with Assets in Jira Service Management Cloud Premium and Enterprise. Our docs say Assets; everything applies if you still call it Insight.</p>
-    <h3>What happens when the "Verify field" check fails?</h3>
-    <p>Follow the message shown for the failing check. It points at a wrong field type, a missing screen assignment in the target project, or an incomplete Assets field configuration. The last one is the most common cause of <code>cmdb.config.not.found</code>; see the prerequisite box under <a href="#getting-started">Getting started</a>.</p>
+    <p>Both names refer to the same Jira feature. Atlassian renamed Insight to <strong>Assets</strong>. The app works with Assets in Jira Service Management Cloud Standard, Premium and Enterprise. Our docs say Assets. Everything applies if you still call it Insight.</p>
+    <h3 id="check-field">What happens when the &ldquo;Check field&rdquo; check fails?</h3>
+    <p>Follow the message shown for the failing check. It points at a wrong field type, a missing screen assignment in the target project or an incomplete Assets field configuration. The last one is the most common cause of <code>cmdb.config.not.found</code>; see the prerequisite box under <a href="#getting-started">Getting started</a>.</p>
     <h3>Does the app create Insight/Assets objects directly?</h3>
-    <p>"Register asset" raises a ticket for your team by default, keeping data quality and audit trail in your hands. Per object type you can alternatively allow direct creation and editing by customers.</p>
+    <p>Yes, if you allow it. With &ldquo;Report a device&rdquo; the asset is created right away with the status you choose for the type, and the ticket is linked to it for your team to review. Per type you can also allow customers to add assets directly.</p>
     <h3>Are there performance or size limits?</h3>
     <p>The app queries Assets live via scoped AQL, so portal lists reflect your data without a sync step. Very large per-customer result sets are paginated in the portal. Forge and Assets platform limits (API rate limits, Forge execution limits) apply as on any Forge app; in normal use customers hold tens of assets, not thousands, and the portal stays fast.</p>
     <h3>Which languages are supported?</h3>
-    <p>The app UI ships in English and German and follows each user's Atlassian profile language. Object-type and attribute names can be translated per portal language in the configuration.</p>
+    <p>English, German, French, Spanish, Dutch and Italian. The app follows each user&rsquo;s Atlassian profile language. Type names, field names and status values can be translated per portal language.</p>
     <h3>Can customers see assets owned by their whole organization, not just themselves?</h3>
     <p>Today ownership is per person, including via a linked person record such as <code>Contact -&gt; User</code>. Organization-wide ownership is on our roadmap; if you need it, tell us about your setup via the <a href="https://basicdata.atlassian.net/servicedesk/customer/portal/3">support portal</a> so we can prioritize and design it around real cases.</p>
     </section>
@@ -241,7 +267,7 @@
 
     <section id="support" aria-labelledby="support-h">
     <h2 id="support-h">Support <a class="hash" href="#support" aria-label="Link to Support">#</a></h2>
-    <p>The fastest way is a ticket in our <a href="https://basicdata.atlassian.net/servicedesk/customer/portal/3">support portal</a>; we respond within one business day. Alternatively use the <a href="/contact.html">contact form</a>. Please include your site URL (no credentials!), the app version and, for configuration issues, a screenshot of the "Verify field" result.</p>
+    <p>The fastest way is a ticket in our <a href="https://basicdata.atlassian.net/servicedesk/customer/portal/3">support portal</a>; we respond within one business day. Alternatively use the <a href="/contact.html">contact form</a>. Please include your site URL (no credentials!), the app version and, for configuration issues, a screenshot of the &ldquo;Check field&rdquo; result.</p>
     </section>
 
     </div>
